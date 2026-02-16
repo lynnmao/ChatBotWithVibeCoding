@@ -1,0 +1,84 @@
+Plan模式下提出规划：我现在，想要开发一个 类ChatGPT 的对话问答系统，请你帮我规划一下 前后端都需要实现什么功能，以及应用什么技术架构
+拆分phase：请你把当前的规划文档拆分成 多个 Phase
+调整phase：Phase 1:  在完成项目创建后，测试前后端的接口健康度 
+                  phase 2：先做 前端的UI开发，
+                  phase 3：做后端的开发，我需要使用 DeepSeek 模型， 需要包含模型思考过程的展示UI
+                  Phase 4：我需要集成 DeepSeek 推理模式 以及 对话模型两种服务接口，
+
+Agent执行:
+
+执行 phase1:你现在开始帮我做 Phase 1 的全部功能
+执行 phase2:请你完成 phase 2 的全部内容，开发完成后。我需要登录页面进行测试
+phase3执行前的接口示例:
+‘在进行 Phase 3 的执行前，我需要实际的测试 DeepSeek 模型的输入和输出规范，我会提供给你一系列接口示例，请你新建.py文件完成测试，并记录接口返回的详细字段，用于和前端接口对接。
+
+1. deepSeek 的 API key 是 sk-93d3a0a152a64c07b7894ce4784d43c4， 你可以在测试阶段显式写在 py文件中
+2. DeepSeek 官方的 流式输出示例如下：
+from openai import OpenAI
+client = OpenAI(api_key="<DeepSeek API Key>", base_url="https://api.deepseek.com")
+
+# Turn 1
+messages = [{"role": "user", "content": "9.11 and 9.8, which is greater?"}]
+response = client.chat.completions.create(
+    model="deepseek-reasoner",
+    messages=messages,
+    stream=True
+)
+
+reasoning_content = ""
+content = ""
+
+for chunk in response:
+    if chunk.choices[0].delta.reasoning_content:
+        reasoning_content += chunk.choices[0].delta.reasoning_content
+    else:
+        content += chunk.choices[0].delta.content
+
+# Turn 2
+messages.append({"role": "assistant", "content": content})
+messages.append({'role': 'user', 'content': "How many Rs are there in the word 'strawberry'?"})
+response = client.chat.completions.create(
+    model="deepseek-reasoner",
+    messages=messages,
+    stream=True
+)
+# ...
+
+3. 首先，DeepSeek - v3.2 是混合推理模型。请统一使用 deepseek-chat接入，同时 开启思考模式的参数及规范如下：
+DeepSeek 模型支持思考模式：在输出最终回答之前，模型会先输出一段思维链内容，以提升最终答案的准确性。您可以通过以下任意一种方式，开启思考模式：
+
+设置 model 参数："model": "deepseek-reasoner"
+
+设置 thinking 参数："thinking": {"type": "enabled"}
+
+如果您使用的是 OpenAI SDK，在设置 thinking 参数时，需要将 thinking 参数传入 extra_body 中：
+
+response = client.chat.completions.create(
+  model="deepseek-chat",
+  # ...
+  extra_body={"thinking": {"type": "enabled"}}
+)
+
+ 请开始测试
+
+
+
+
+
+
+
+基于测试好的接口规范，与前端进行对接:
+请你结合上述 的字段规范，开始 phase 3 的前后端接口实际接入。
+
+1. DeepSeek API key 你需要放在 .env 文件中，不要写在代码中
+2. 默认 模型名称，固定写  deepseek-chat
+
+
+
+最后一步:现在请你完成 phase 4
+
+最后细节优化:我觉得这个UI 太丑了，帮我优化一下，添加动态粒子背景，要有科技感，显的高大上一点
+                    1. 这里不是 deepSeek R1，  全部是 DeepSeek-chat，你可以通过一个按钮 控制切换 推理与非推理模式即可。
+                    2. 另外你给我改成 暖色系的主题吧！
+
+代码推送:  好，我现在完成了 DeepSeek 问答系统的全部功能开发，请帮我推送到 github 仓库，注意：推送说明请使用英文！
